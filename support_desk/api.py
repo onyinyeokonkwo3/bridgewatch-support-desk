@@ -11,20 +11,20 @@ from support_desk.services.triage import triage
 
 
 def create_ticket(payload, model=None):
-    ticket = Ticket.parse_obj(payload)
+    ticket = Ticket.model_validate(payload)
     result = triage(ticket, model=model)
-    ticket = ticket.copy(update={"queue": result.queue})
-    customer = Customer.parse_obj(db.customer_row(ticket.customer_id))
-    return {"ticket": ticket.dict(exclude_none=True), "summary": result.summary,
-            "customer": customer.dict(by_alias=True, exclude_none=True)}
+    ticket = ticket.model_copy(update={"queue": result.queue})
+    customer = Customer.model_validate(db.customer_row(ticket.customer_id))
+    return {"ticket": ticket.model_dump(exclude_none=True), "summary": result.summary,
+            "customer": customer.model_dump(by_alias=True, exclude_none=True)}
 
 
 def customer_profile(customer_id):
-    return Customer.from_orm(db.customer_record(customer_id)).dict()
+    return Customer.model_validate(db.customer_record(customer_id)).model_dump()
 
 
 def reply_draft(payload):
-    return "".join(draft_reply(Ticket.parse_obj(payload)))
+    return "".join(draft_reply(Ticket.model_validate(payload)))
 
 
 def search_help(question, articles):
