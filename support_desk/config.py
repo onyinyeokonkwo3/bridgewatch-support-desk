@@ -14,4 +14,9 @@ HTTP_CLIENT_OPTIONS = {
     "headers": {"User-Agent": "support-desk/2.3"},
 }
 
+# Stripe, for customers' plans. STRIPE_API_BASE points the client somewhere else
+# (a local stand-in in the tests); unset, it talks to api.stripe.com.
+STRIPE_API_KEY = os.getenv("STRIPE_API_KEY", "")
+STRIPE_API_BASE = os.getenv("STRIPE_API_BASE")
+
 QUEUES = {"billing": "finance", "outage": "engineering", "general": "support"}

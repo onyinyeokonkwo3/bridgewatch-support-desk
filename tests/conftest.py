@@ -65,8 +65,49 @@ class FakeOpenAI(BaseHTTPRequestHandler):
         return self._json(404, {"error": {"message": "unknown path", "type": "invalid_request_error"}})
 
 
+STRIPE_CUSTOMERS = {
+    "cus_ada": {
+        "id": "cus_ada", "object": "customer", "email": "ada@example.com",
+        "metadata": {"tier": "enterprise", "_finance_sync": "2026-11-30"},
+        "subscriptions": {"object": "list", "url": "/v1/customers/cus_ada/subscriptions", "has_more": False,
+                          "data": [{
+                              "id": "sub_1", "object": "subscription", "status": "active",
+                              "cancel_at_period_end": True,
+                              "items": {"object": "list", "url": "/v1/subscription_items", "has_more": False,
+                                        "data": [{"id": "si_1", "object": "subscription_item", "quantity": 3,
+                                                  "price": {"id": "price_1", "object": "price", "currency": "usd",
+                                                            "unit_amount_decimal": "4999.5",
+                                                            "recurring": {"interval": "month"}}}]},
+                          }]},
+    },
+}
+
+
+class FakeStripe(BaseHTTPRequestHandler):
+    """A local stand-in for the Stripe API: GET /v1/customers/<id>."""
+
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        customer = STRIPE_CUSTOMERS.get(self.path.split("?")[0].rsplit("/", 1)[-1])
+        status, payload = (200, customer) if customer else (404, {"error": {"type": "invalid_request_error",
+                                                                          "message": "No such customer"}})
+        body = json.dumps(payload).encode()
+        self.send_response(status)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+
 SERVER = ThreadingHTTPServer(("127.0.0.1", 0), FakeOpenAI)
 threading.Thread(target=SERVER.serve_forever, daemon=True).start()
 BASE_URL = f"http://127.0.0.1:{SERVER.server_port}/v1"
 # Read by openai 1.x and later (OPENAI_BASE_URL) and by 0.x (OPENAI_API_BASE) when it is imported.
 os.environ.update(OPENAI_API_KEY="test-key", OPENAI_BASE_URL=BASE_URL, OPENAI_API_BASE=BASE_URL)
+
+STRIPE_SERVER = ThreadingHTTPServer(("127.0.0.1", 0), FakeStripe)
+threading.Thread(target=STRIPE_SERVER.serve_forever, daemon=True).start()
+# Read by support_desk.config when it is imported.
+os.environ.update(STRIPE_API_KEY="sk_test_fake", STRIPE_API_BASE=f"http://127.0.0.1:{STRIPE_SERVER.server_port}")

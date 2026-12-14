@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 CUSTOMERS = {
     1: {"id": 1, "name": "Ada Lovelace", "emailAddress": "ADA@EXAMPLE.COM", "crm_id": 4421,
-        "plan": "enterprise"},
+        "plan": "enterprise", "stripe_id": "cus_ada"},
     2: {"id": 2, "name": "Alan Turing", "emailAddress": "alan@example.com", "crm_id": 7,
         "plan": "starter", "phone": "+1 617 555 0100"},
 }

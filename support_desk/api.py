@@ -4,6 +4,7 @@ from support_desk import db
 from support_desk.integrations.status_page import vendor_status
 from support_desk.models.customer import Customer
 from support_desk.models.ticket import Ticket
+from support_desk.services.billing import billing_summary
 from support_desk.services.replies import draft_reply
 from support_desk.services.search import rank_articles
 from support_desk.services.triage import triage
@@ -32,3 +33,7 @@ def search_help(question, articles):
 
 def status(url, **client_options):
     return vendor_status(url, **client_options)
+
+
+def billing(customer_id):
+    return billing_summary(customer_id)
