@@ -19,10 +19,4 @@ HTTP_CLIENT_OPTIONS = {
 STRIPE_API_KEY = os.getenv("STRIPE_API_KEY", "")
 STRIPE_API_BASE = os.getenv("STRIPE_API_BASE")
 
-# Claude writes the hand-off note when a ticket is escalated to engineering.
-# ANTHROPIC_BASE_URL points the client somewhere else (a local stand-in in the tests).
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-ANTHROPIC_BASE_URL = os.getenv("ANTHROPIC_BASE_URL")
-NOTE_MODEL = os.getenv("NOTE_MODEL", "claude-haiku-5-5")
-
 QUEUES = {"billing": "finance", "outage": "engineering", "general": "support"}
