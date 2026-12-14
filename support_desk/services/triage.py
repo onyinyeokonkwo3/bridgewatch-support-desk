@@ -20,7 +20,7 @@ def triage(ticket: Ticket, model=None) -> TriageResult:
     options = {"model": model} if model else {}
     resp = chat([{"role": "system", "content": PROMPT},
                  {"role": "user", "content": f"{ticket.subject}\n\n{ticket.body}"}], **options)
-    text = resp["choices"][0]["message"]["content"]
+    text = resp.choices[0].message.content
     summary, _, label = text.partition("\n")
     return TriageResult(summary=summary.strip(), queue=QUEUES.get(label.strip().lower(), QUEUES["general"]),
-                        tokens=resp["usage"]["total_tokens"])
+                        tokens=resp.usage.total_tokens)

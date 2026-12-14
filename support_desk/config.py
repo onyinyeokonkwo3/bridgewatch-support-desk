@@ -10,7 +10,7 @@ HTTP_CLIENT_OPTIONS = {
     "timeout": float(os.getenv("HTTP_TIMEOUT", "10")),
     "follow_redirects": True,
     # The office network routes outbound traffic through a proxy, when set.
-    "proxies": os.getenv("HTTPS_PROXY") or None,
+    "proxy": os.getenv("HTTPS_PROXY") or None,
     "headers": {"User-Agent": "support-desk/2.3"},
 }
 

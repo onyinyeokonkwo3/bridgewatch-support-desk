@@ -2,13 +2,13 @@
 
 import os
 
-import openai
+from openai import OpenAI
 
 from support_desk.config import CHAT_MODEL
 
-openai.api_key = os.getenv("OPENAI_API_KEY")
+client = OpenAI()
 
 
 def chat(messages, model=CHAT_MODEL, temperature=0.2, **options):
     """Return the raw chat completion response."""
-    return openai.ChatCompletion.create(model=model, messages=messages, temperature=temperature, **options)
+    return client.chat.completions.create(model=model, messages=messages, temperature=temperature, **options)
