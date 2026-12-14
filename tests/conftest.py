@@ -101,6 +101,35 @@ class FakeStripe(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
+class FakeAnthropic(BaseHTTPRequestHandler):
+    """A local stand-in for the Anthropic API: POST /v1/messages."""
+
+    requests = []
+
+    def log_message(self, *args):
+        pass
+
+    def do_POST(self):
+        body = json.loads(self.rfile.read(int(self.headers.get("content-length", 0))) or b"{}")
+        FakeAnthropic.requests.append(body)
+        if not self.path.endswith("/v1/messages"):
+            status, payload = 404, {"type": "error", "error": {"type": "not_found_error", "message": "unknown path"}}
+        else:
+            customer = body["messages"][-1]["content"].splitlines()[0].removeprefix("Customer: ")
+            status, payload = 200, {
+                "id": "msg_1", "type": "message", "role": "assistant", "model": body["model"],
+                "content": [{"type": "text", "text": f"{customer} reports an outage. Escalating."}],
+                "stop_reason": "end_turn", "stop_sequence": None,
+                "usage": {"input_tokens": 40, "output_tokens": 9},
+            }
+        data = json.dumps(payload).encode()
+        self.send_response(status)
+        self.send_header("content-type", "application/json")
+        self.send_header("content-length", str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+
 SERVER = ThreadingHTTPServer(("127.0.0.1", 0), FakeOpenAI)
 threading.Thread(target=SERVER.serve_forever, daemon=True).start()
 BASE_URL = f"http://127.0.0.1:{SERVER.server_port}/v1"
@@ -111,3 +140,8 @@ STRIPE_SERVER = ThreadingHTTPServer(("127.0.0.1", 0), FakeStripe)
 threading.Thread(target=STRIPE_SERVER.serve_forever, daemon=True).start()
 # Read by support_desk.config when it is imported.
 os.environ.update(STRIPE_API_KEY="sk_test_fake", STRIPE_API_BASE=f"http://127.0.0.1:{STRIPE_SERVER.server_port}")
+
+ANTHROPIC_SERVER = ThreadingHTTPServer(("127.0.0.1", 0), FakeAnthropic)
+threading.Thread(target=ANTHROPIC_SERVER.serve_forever, daemon=True).start()
+# Read by support_desk.config when it is imported.
+os.environ.update(ANTHROPIC_API_KEY="test-key", ANTHROPIC_BASE_URL=f"http://127.0.0.1:{ANTHROPIC_SERVER.server_port}")

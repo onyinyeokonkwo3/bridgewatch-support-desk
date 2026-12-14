@@ -1,6 +1,7 @@
 """Request handlers (framework-agnostic: they take and return plain data)."""
 
 from support_desk import db
+from support_desk.integrations.claude_notes import escalation_note
 from support_desk.integrations.status_page import vendor_status
 from support_desk.models.customer import Customer
 from support_desk.models.ticket import Ticket
@@ -37,3 +38,10 @@ def status(url, **client_options):
 
 def billing(customer_id):
     return billing_summary(customer_id)
+
+
+def escalate(payload):
+    """Send a ticket to engineering with a hand-off note."""
+    ticket = Ticket.parse_obj(payload)
+    name = db.customer_row(ticket.customer_id)["name"]
+    return {"queue": "engineering", "note": escalation_note(ticket, name)}
