@@ -1,7 +1,6 @@
 """Claude: writes the hand-off note engineers read when a ticket is escalated."""
 
 import anthropic
-import httpx
 
 from support_desk.config import ANTHROPIC_API_KEY, ANTHROPIC_BASE_URL, HTTP_CLIENT_OPTIONS, NOTE_MODEL
 
@@ -13,8 +12,12 @@ SYSTEM = (
 
 def make_client():
     # Same timeout and User-Agent as every other outbound call (see config.HTTP_CLIENT_OPTIONS).
-    http = httpx.Client(timeout=HTTP_CLIENT_OPTIONS["timeout"], headers=HTTP_CLIENT_OPTIONS["headers"])
-    return anthropic.Anthropic(api_key=ANTHROPIC_API_KEY or "unset", base_url=ANTHROPIC_BASE_URL, http_client=http)
+    return anthropic.Anthropic(
+        api_key=ANTHROPIC_API_KEY or "unset",
+        base_url=ANTHROPIC_BASE_URL,
+        timeout=HTTP_CLIENT_OPTIONS["timeout"],
+        default_headers=HTTP_CLIENT_OPTIONS["headers"],
+    )
 
 
 def escalation_note(ticket, customer_name, client=None):
