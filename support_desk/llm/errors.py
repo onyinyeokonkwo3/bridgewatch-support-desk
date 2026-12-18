@@ -14,7 +14,7 @@ def with_fallback(fallback):
         def wrapper(*args, **kwargs):
             try:
                 return function(*args, **kwargs)
-            except (openai.error.RateLimitError, openai.error.APIConnectionError) as error:
+            except (openai.RateLimitError, openai.APIConnectionError) as error:
                 logger.warning("model unavailable: %s", error)
                 return fallback() if callable(fallback) else fallback
         return wrapper
